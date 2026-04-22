@@ -343,9 +343,6 @@ body.hero-ready .hero-ctas {
 body.hero-ready .hero-ctas .btn-primary {
   animation: navBtnPulse 2.5s ease-in-out 0.7s infinite;
 }
-body.hero-ready .hero-stats {
-  animation: heroFadeUpIn 0.6s cubic-bezier(0.2, 0, 0.2, 1) forwards;
-}
 body.hero-ready .hero-mockup-wrap {
   animation: heroMockupIn 0.8s cubic-bezier(0.2, 0, 0.2, 1) forwards;
 }
@@ -435,11 +432,18 @@ body.hero-ready .hero-mockup-wrap {
   gap: 64px;
   justify-content: center;
   margin-bottom: 80px;
-  opacity: 0;
-  transform: translateY(20px);
   flex-wrap: wrap;
 }
-.stat-item { text-align: center; }
+.stat-item {
+  text-align: center;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.2,0,0.2,1), transform 0.65s cubic-bezier(0.2,0,0.2,1);
+}
+.hero-stats.stats-visible .stat-item:nth-child(1) { opacity:1; transform:translateY(0); transition-delay:0s; }
+.hero-stats.stats-visible .stat-item:nth-child(2) { opacity:1; transform:translateY(0); transition-delay:0.1s; }
+.hero-stats.stats-visible .stat-item:nth-child(3) { opacity:1; transform:translateY(0); transition-delay:0.2s; }
+.hero-stats.stats-visible .stat-item:nth-child(4) { opacity:1; transform:translateY(0); transition-delay:0.3s; }
 .stat-num {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
@@ -2721,14 +2725,9 @@ function animateCount(el) {
     });
     var heroSub = document.querySelector('.hero-sub');
     if (heroSub) heroSub.style.animationDelay = '0.38s';
-    var heroStats = document.querySelector('.hero-stats');
-    if (heroStats) heroStats.style.animationDelay = '0.68s';
     var mockup = document.querySelector('.hero-mockup-wrap');
     if (mockup) mockup.style.animationDelay = '0.82s';
     document.body.classList.add('hero-ready');
-    setTimeout(function() {
-      document.querySelectorAll('.hero-stat-num').forEach(function(el) { animateCount(el); });
-    }, 900);
   }
 })();
 </script>
@@ -3353,20 +3352,650 @@ document.getElementById('nav-cta').addEventListener('click', () => {
 })();
 
 /* -------------------------------------------------------
-   STAT RINGS LIGHT UP
+   HERO STATS — scroll-reveal + staggered count-up
 ------------------------------------------------------- */
 (function() {
+  const statsEl = document.querySelector('.hero-stats');
+  if (!statsEl) return;
+
   const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.querySelectorAll('.stat-ring').forEach(r => r.classList.add('lit'));
-        obs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.5 });
-  document.querySelectorAll('.hero-stats').forEach(el => obs.observe(el));
+    if (entries[0].isIntersecting) {
+      statsEl.classList.add('stats-visible');
+      /* stagger count-up to match each item's transition delay */
+      statsEl.querySelectorAll('.hero-stat-num').forEach((el, i) => {
+        setTimeout(() => animateCount(el), i * 100);
+      });
+      obs.disconnect();
+    }
+  }, { threshold: 0.35 });
+
+  obs.observe(statsEl);
 })();
 
+</script>
+
+<!-- ============================================================
+     NEXVOX AI CHATBOT
+============================================================ -->
+<style>
+/* ── Floating button ── */
+#nxchat-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 56px;
+  height: 56px;
+  background: #25D366;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  z-index: 99000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 24px rgba(37,211,102,0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: navBtnPulse 2.5s ease-in-out infinite;
+}
+#nxchat-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 32px rgba(37,211,102,0.6);
+  animation: none;
+}
+#nxchat-btn svg { transition: opacity 0.2s, transform 0.2s; }
+#nxchat-btn .icon-close { position: absolute; opacity: 0; transform: rotate(-90deg) scale(0.7); }
+#nxchat-btn.open .icon-open  { opacity: 0; transform: rotate(90deg) scale(0.7); }
+#nxchat-btn.open .icon-close { opacity: 1; transform: rotate(0deg) scale(1); }
+
+#nxchat-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  background: #ff4d4d;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  border: 2px solid #080808;
+  transition: transform 0.2s;
+}
+#nxchat-badge.hidden { transform: scale(0); }
+
+/* ── Chat window ── */
+#nxchat-window {
+  position: fixed;
+  bottom: 96px;
+  right: 28px;
+  width: 360px;
+  max-height: 560px;
+  background: #0e0e0e;
+  border: 1px solid rgba(37,211,102,0.15);
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(37,211,102,0.05);
+  z-index: 98999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(16px) scale(0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.2,0,0.2,1), opacity 0.3s cubic-bezier(0.2,0,0.2,1);
+}
+#nxchat-window.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: all;
+}
+@media (max-width: 480px) {
+  #nxchat-window {
+    width: calc(100vw - 32px);
+    right: 16px;
+    bottom: 88px;
+  }
+  #nxchat-btn { bottom: 20px; right: 16px; }
+}
+
+/* ── Header ── */
+#nxchat-header {
+  background: linear-gradient(135deg, #0f1f14 0%, #0a1a0f 100%);
+  border-bottom: 1px solid rgba(37,211,102,0.1);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nxchat-avatar {
+  width: 38px;
+  height: 38px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.nxchat-avatar::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  background: #4ade80;
+  border-radius: 50%;
+  border: 2px solid #0f1f14;
+}
+.nxchat-header-info { flex: 1; }
+.nxchat-header-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #F0F0F0;
+}
+.nxchat-header-status {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  color: #25D366;
+}
+#nxchat-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #555;
+  padding: 4px;
+  transition: color 0.2s;
+  display: flex;
+}
+#nxchat-close-btn:hover { color: #aaa; }
+
+/* ── Messages area ── */
+#nxchat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37,211,102,0.2) transparent;
+}
+#nxchat-messages::-webkit-scrollbar { width: 4px; }
+#nxchat-messages::-webkit-scrollbar-track { background: transparent; }
+#nxchat-messages::-webkit-scrollbar-thumb { background: rgba(37,211,102,0.2); border-radius: 4px; }
+
+.nxmsg {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+  animation: nxMsgIn 0.25s cubic-bezier(0.2,0,0.2,1) both;
+}
+@keyframes nxMsgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nxmsg.bot { align-self: flex-start; }
+.nxmsg.user { align-self: flex-end; }
+.nxmsg-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.nxmsg.bot .nxmsg-bubble {
+  background: #1a1a1a;
+  color: #d0d0d0;
+  border-bottom-left-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.nxmsg.user .nxmsg-bubble {
+  background: #25D366;
+  color: #080808;
+  border-bottom-right-radius: 4px;
+  font-weight: 500;
+}
+.nxmsg-time {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.68rem;
+  color: #444;
+  margin-top: 4px;
+  padding: 0 4px;
+}
+.nxmsg.user .nxmsg-time { align-self: flex-end; }
+
+/* typing indicator */
+.nxtyping-bubble {
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  padding: 12px 16px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.nxtyping-bubble span {
+  width: 7px; height: 7px;
+  background: #444;
+  border-radius: 50%;
+  animation: nxBounce 1.2s ease-in-out infinite;
+}
+.nxtyping-bubble span:nth-child(2) { animation-delay: 0.15s; }
+.nxtyping-bubble span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes nxBounce {
+  0%,60%,100% { transform: translateY(0); background: #444; }
+  30%          { transform: translateY(-5px); background: #25D366; }
+}
+
+/* quick chips */
+.nxchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  animation: nxMsgIn 0.25s 0.1s cubic-bezier(0.2,0,0.2,1) both;
+}
+.nxchip {
+  background: rgba(37,211,102,0.08);
+  border: 1px solid rgba(37,211,102,0.25);
+  color: #25D366;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  padding: 5px 12px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+.nxchip:hover { background: rgba(37,211,102,0.18); border-color: rgba(37,211,102,0.5); }
+
+/* ── Input area ── */
+#nxchat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  background: #0e0e0e;
+}
+#nxchat-input {
+  flex: 1;
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 100px;
+  padding: 10px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: #F0F0F0;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#nxchat-input::placeholder { color: #444; }
+#nxchat-input:focus { border-color: rgba(37,211,102,0.3); }
+#nxchat-send {
+  width: 36px;
+  height: 36px;
+  background: #25D366;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s, transform 0.15s;
+}
+#nxchat-send:hover { background: #1db954; transform: scale(1.08); }
+#nxchat-send:disabled { background: #1a1a1a; cursor: not-allowed; transform: none; }
+</style>
+
+<!-- Chat widget HTML -->
+<div id="nxchat-btn" aria-label="Chat with us">
+  <div id="nxchat-badge">1</div>
+  <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill="#080808"/>
+  </svg>
+  <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </svg>
+</div>
+
+<div id="nxchat-window" role="dialog" aria-label="Nexvox Support Chat">
+  <div id="nxchat-header">
+    <div class="nxchat-avatar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.06L2 22l5.11-1.34A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#080808"/>
+      </svg>
+    </div>
+    <div class="nxchat-header-info">
+      <div class="nxchat-header-name">Nexvox Assistant</div>
+      <div class="nxchat-header-status">● Online — replies instantly</div>
+    </div>
+    <button id="nxchat-close-btn" aria-label="Close chat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div id="nxchat-messages"></div>
+  <div id="nxchat-input-row">
+    <input id="nxchat-input" type="text" placeholder="Ask anything about Nexvox…" autocomplete="off" maxlength="200">
+    <button id="nxchat-send" aria-label="Send">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+
+  /* ── Knowledge base ── */
+  var KB = [
+    {
+      id: 'greeting',
+      patterns: ['hello','hi','hey','good morning','good evening','salaam','assalam','start','help','helo','hii'],
+      response: "Hi there! 👋 I'm the Nexvox assistant. I can help you learn about our WhatsApp Business Platform — features, pricing, how to get started, and more.\n\nWhat would you like to know?",
+      chips: ['Features', 'Pricing plans', 'Free trial', 'How it works']
+    },
+    {
+      id: 'what_is',
+      patterns: ['what is nexvox','what does nexvox do','about nexvox','tell me about','what you do','your platform','nexvox kya hai'],
+      response: "Nexvox is a WhatsApp Business Platform that helps customer support teams manage conversations at scale.\n\nWith Nexvox you get:\n• A unified inbox for all your WhatsApp numbers\n• Broadcast campaigns to thousands at once\n• A no-code chatbot builder\n• Team collaboration & smart routing\n• Real-time analytics & reports\n• Smart automations\n\nWe're live in Pakistan & the MENA region. 🇵🇰",
+      chips: ['Pricing plans', 'Features', 'Free trial', 'How it works']
+    },
+    {
+      id: 'features',
+      patterns: ['feature','features','what can','capabilities','what does it include','kya features','functions','tools','inbox','broadcast','chatbot','automation','analytics','report','collaboration','team'],
+      response: "Nexvox includes 6 core features:\n\n📥 **Unified Inbox** — All WhatsApp conversations in one shared team inbox. Assign, tag & resolve.\n\n📢 **Broadcast Campaigns** — Send personalised messages to thousands with rich media & analytics.\n\n🤖 **Chatbot Builder** — No-code drag-and-drop flows. Automate FAQs, lead capture & order tracking 24/7.\n\n👥 **Team Collaboration** — Unlimited agents, departments, permissions & smart auto-routing.\n\n📊 **Analytics & Reports** — Real-time dashboards, response times, agent performance & CSV exports.\n\n⚡ **Smart Automations** — Keyword/time/action triggers, after-hours replies & ticket escalation.",
+      chips: ['Pricing plans', 'Chatbot details', 'Analytics details', 'Free trial']
+    },
+    {
+      id: 'pricing',
+      patterns: ['price','pricing','cost','plan','plans','how much','fee','fees','charge','charges','rate','rates','pakage','package','kitna','monthly','subscription','pay','payment','pkr','rupee'],
+      response: "We have 3 straightforward plans — no per-message fees, no hidden charges:\n\n🟢 **Starter** — PKR 4,999/month\n1 number, 3 agents, shared inbox, broadcast campaigns, basic chatbot (5 flows).\n\n⭐ **Growth** (Most Popular) — PKR 12,999/month\n3 numbers, 15 agents, departments & routing, advanced broadcasts, unlimited chatbot flows, full analytics.\n\n🏢 **Enterprise** — Custom pricing\nUnlimited numbers & agents, CRM/ERP integrations, full API, 99.99% SLA, dedicated account manager & on-site training.",
+      chips: ['Starter plan details', 'Growth plan details', 'Enterprise plan', 'Free trial']
+    },
+    {
+      id: 'starter',
+      patterns: ['starter','basic plan','smallest plan','cheapest','4999','5000'],
+      response: "**Starter Plan — PKR 4,999/month**\n\nPerfect for small businesses and solo operators getting started.\n\n✅ 1 WhatsApp Number\n✅ 3 Agent Seats\n✅ Shared Inbox\n✅ Broadcast Campaigns\n✅ Basic Chatbot (5 flows)\n❌ Analytics Dashboard\n❌ API Access\n\nGreat for testing the waters before scaling up!",
+      chips: ['Growth plan', 'Free trial', 'Contact sales']
+    },
+    {
+      id: 'growth',
+      patterns: ['growth','popular plan','12999','13000','mid plan','middle plan','most popular'],
+      response: "**Growth Plan — PKR 12,999/month** ⭐ Most Popular\n\nBuilt for growing teams that need automation and deep analytics.\n\n✅ 3 WhatsApp Numbers\n✅ 15 Agent Seats\n✅ Team Departments & Routing\n✅ Advanced Broadcasts\n✅ Unlimited Chatbot Flows\n✅ Full Analytics Dashboard\n❌ Dedicated Account Manager\n\nIncludes a **14-day free trial** — no credit card needed!",
+      chips: ['Start free trial', 'Starter plan', 'Enterprise plan', 'Contact sales']
+    },
+    {
+      id: 'enterprise',
+      patterns: ['enterprise','large','custom','unlimited','crm','erp','api','sla','dedicated','white glove','onboarding','training'],
+      response: "**Enterprise Plan — Custom Pricing**\n\nFor large businesses needing unlimited scale and dedicated support.\n\n✅ Unlimited WhatsApp Numbers\n✅ Unlimited Agent Seats\n✅ Custom Integrations (CRM, ERP)\n✅ Full API Access\n✅ 99.99% SLA Uptime guarantee\n✅ Dedicated Account Manager\n✅ On-site Training & Onboarding\n\nContact our sales team for a tailored quote.",
+      chips: ['Contact sales', 'Growth plan', 'Free trial', 'Features']
+    },
+    {
+      id: 'free_trial',
+      patterns: ['free trial','trial','free','try','demo','test','try it','try free','14 day','fourteen day','start free'],
+      response: "Yes! We offer a **14-day free trial** on the Growth plan — no credit card required. 🎉\n\nYou get full access to:\n• 3 WhatsApp Numbers\n• 15 Agent Seats\n• Unlimited Chatbot Flows\n• Full Analytics Dashboard\n\nJust click **Buy Now** or **Book a Free Demo** to get started. Our team will have you live in under 5 minutes.",
+      chips: ['Pricing plans', 'How it works', 'Contact us']
+    },
+    {
+      id: 'how_it_works',
+      patterns: ['how it works','how does it work','setup','set up','get started','start','onboard','integrate','begin','kaise','start karna','install','connect'],
+      response: "Getting started with Nexvox takes less than 5 minutes:\n\n**Step 1 — Connect Your Number** 🔗\nLink your WhatsApp Business API number through our guided setup. Works with new or existing business numbers.\n\n**Step 2 — Invite Your Team** 👥\nAdd agents, create departments & set up auto-assignment rules.\n\n**Step 3 — Start Serving Customers** 🚀\nGo live instantly. Use saved replies, run broadcasts & let your chatbot handle FAQs 24/7.",
+      chips: ['Free trial', 'Pricing plans', 'Features', 'Contact us']
+    },
+    {
+      id: 'chatbot_feature',
+      patterns: ['chatbot','bot','automation','automated','auto reply','autoreply','drag drop','visual editor','faq','no code','nocode','flow','flows'],
+      response: "The Nexvox **Chatbot Builder** lets you automate conversations 24/7 — no coding needed.\n\n🛠️ Visual drag-and-drop flow editor\n📋 Automate FAQs, lead capture & order tracking\n⏰ Auto-reply outside business hours\n🔀 Smart routing to human agents when needed\n📈 Track chatbot performance in analytics\n\nStarter plan includes 5 flows. Growth & Enterprise get **unlimited flows**.",
+      chips: ['Pricing plans', 'Free trial', 'Analytics']
+    },
+    {
+      id: 'broadcast',
+      patterns: ['broadcast','campaign','bulk','mass message','bulk message','blast','send to many','marketing'],
+      response: "Nexvox **Broadcast Campaigns** let you reach thousands of customers at once on WhatsApp.\n\n✉️ Send personalised messages at scale\n🖼️ Rich media support (images, videos, buttons)\n📊 Precise delivery & open rate analytics\n🎯 Segment contacts for targeted campaigns\n\nAvailable on all plans — Starter gets basic broadcasts, Growth & Enterprise get advanced campaign features.",
+      chips: ['Pricing plans', 'Analytics', 'Free trial']
+    },
+    {
+      id: 'analytics',
+      patterns: ['analytics','report','reports','dashboard','metrics','data','performance','roi','response time','resolution','export','csv'],
+      response: "Nexvox **Analytics & Reports** give you full visibility into your team's performance:\n\n📊 Real-time dashboards\n⏱️ Response & resolution time tracking\n👤 Agent performance scores\n📢 Campaign ROI & delivery rates\n📁 Export everything to CSV\n\nBasic analytics available on Starter. **Full analytics dashboard** is included in Growth & Enterprise plans.",
+      chips: ['Pricing plans', 'Features', 'Free trial']
+    },
+    {
+      id: 'inbox',
+      patterns: ['inbox','conversations','messages','assign','tag','resolve','shared','team inbox','manage conversations'],
+      response: "The **Unified Inbox** is the heart of Nexvox — it brings all your WhatsApp conversations from every number into one place.\n\n📥 All numbers in a single shared inbox\n🏷️ Assign conversations to specific agents\n🔖 Tag & categorise chats\n✅ Mark as resolved without switching tabs\n🔀 Auto-route to the right department\n\nAvailable on all plans.",
+      chips: ['Team collaboration', 'Pricing plans', 'Free trial']
+    },
+    {
+      id: 'team',
+      patterns: ['team','agents','agent','seats','department','departments','permission','permissions','role','routing','assign','staff','employees','members'],
+      response: "Nexvox is built for teams of all sizes:\n\n👥 **Starter** — 3 agent seats\n👥 **Growth** — 15 agent seats + departments & smart routing\n👥 **Enterprise** — Unlimited agents + role-based permissions\n\nYou can create departments, set permissions per role, and configure auto-assignment rules so every conversation lands with the right person automatically.",
+      chips: ['Pricing plans', 'Free trial', 'Enterprise plan']
+    },
+    {
+      id: 'availability',
+      patterns: ['available','availability','country','pakistan','mena','region','where','location','support','language'],
+      response: "Nexvox is currently live in **Pakistan 🇵🇰 and the MENA region** 🌍.\n\nOur pricing is in PKR and we're built specifically for Pakistani businesses, with local support. We support all official WhatsApp Business API numbers in supported regions.",
+      chips: ['Pricing plans', 'Free trial', 'Contact us']
+    },
+    {
+      id: 'contact',
+      patterns: ['contact','reach','talk','speak','sales','support','human','person','email','phone','whatsapp','call','demo','book'],
+      response: "You can reach our team through:\n\n📋 **Book a Free Demo** — Click the 'Book Demo' button in the top navbar and fill out the form. We'll get back to you within a few hours.\n\n💬 **Chat with us** — Use the 'Contact Us' button on the homepage.\n\nOur team is available during Pakistan business hours and typically responds within 1–2 hours.",
+      chips: ['Free trial', 'Pricing plans', 'How it works']
+    },
+    {
+      id: 'stats',
+      patterns: ['stats','statistics','customers','businesses','how many','users','trusted','satisfaction','fast','response'],
+      response: "Nexvox by the numbers:\n\n⚡ **3× faster** response time vs traditional support\n💬 **10,000+** conversations handled daily\n😊 **98%** customer satisfaction rate\n🏢 **500+** businesses trust Nexvox\n\nJoin the growing list of businesses transforming their WhatsApp support with Nexvox.",
+      chips: ['Free trial', 'Pricing plans', 'Features']
+    },
+    {
+      id: 'comparison',
+      patterns: ['compare','vs','versus','difference','better','why nexvox','why choose','alternative','competitor'],
+      response: "Here's why businesses choose Nexvox:\n\n✅ No per-message fees — flat monthly pricing\n✅ Official WhatsApp Business API (not grey market)\n✅ Built for Pakistani businesses (PKR pricing, local support)\n✅ All-in-one: inbox + chatbot + broadcasts + analytics\n✅ Setup in under 5 minutes\n✅ 14-day free trial on Growth plan\n✅ 98% customer satisfaction rate",
+      chips: ['Pricing plans', 'Free trial', 'Features', 'Contact us']
+    },
+    {
+      id: 'fallback',
+      patterns: [],
+      response: "I'm not sure I understood that — I'm best at answering questions about Nexvox's features, pricing, and how to get started. 😊\n\nTry one of the options below, or **book a free demo** and our team will answer everything personally.",
+      chips: ['Features', 'Pricing plans', 'Free trial', 'Contact us']
+    }
+  ];
+
+  var chipActions = {
+    'Features':           'features',
+    'Pricing plans':      'pricing',
+    'Pricing':            'pricing',
+    'Free trial':         'free_trial',
+    'Start free trial':   'free_trial',
+    'How it works':       'how_it_works',
+    'Starter plan':       'starter',
+    'Starter plan details': 'starter',
+    'Growth plan':        'growth',
+    'Growth plan details':'growth',
+    'Enterprise plan':    'enterprise',
+    'Contact us':         'contact',
+    'Contact sales':      'contact',
+    'Chatbot details':    'chatbot_feature',
+    'Analytics':          'analytics',
+    'Analytics details':  'analytics',
+    'Team collaboration': 'team'
+  };
+
+  /* ── DOM refs ── */
+  var btn     = document.getElementById('nxchat-btn');
+  var win     = document.getElementById('nxchat-window');
+  var msgs    = document.getElementById('nxchat-messages');
+  var input   = document.getElementById('nxchat-input');
+  var sendBtn = document.getElementById('nxchat-send');
+  var closeBtn= document.getElementById('nxchat-close-btn');
+  var badge   = document.getElementById('nxchat-badge');
+
+  var isOpen = false;
+  var typingEl = null;
+
+  /* ── Toggle open/close ── */
+  function toggleChat() {
+    isOpen = !isOpen;
+    btn.classList.toggle('open', isOpen);
+    win.classList.toggle('open', isOpen);
+    if (isOpen) {
+      badge.classList.add('hidden');
+      if (msgs.children.length === 0) {
+        setTimeout(function() { showBotMessage('greeting'); }, 400);
+      }
+      setTimeout(function() { input.focus(); }, 350);
+    }
+  }
+
+  btn.addEventListener('click', toggleChat);
+  closeBtn.addEventListener('click', function() { isOpen = true; toggleChat(); });
+
+  /* ── Time string ── */
+  function timeStr() {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+
+  /* ── Append user message ── */
+  function addUserMessage(text) {
+    var wrap = document.createElement('div');
+    wrap.className = 'nxmsg user';
+    wrap.innerHTML = '<div class="nxmsg-bubble">' + escHtml(text) + '</div><div class="nxmsg-time">' + timeStr() + '</div>';
+    msgs.appendChild(wrap);
+    scrollToBottom();
+  }
+
+  /* ── Typing indicator ── */
+  function showTyping() {
+    typingEl = document.createElement('div');
+    typingEl.className = 'nxmsg bot';
+    typingEl.innerHTML = '<div class="nxtyping-bubble"><span></span><span></span><span></span></div>';
+    msgs.appendChild(typingEl);
+    scrollToBottom();
+  }
+  function removeTyping() {
+    if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
+    typingEl = null;
+  }
+
+  /* ── Show bot response by intent id ── */
+  function showBotMessage(intentId) {
+    var intent = null;
+    for (var i = 0; i < KB.length; i++) {
+      if (KB[i].id === intentId) { intent = KB[i]; break; }
+    }
+    if (!intent) return;
+
+    showTyping();
+    var delay = 600 + Math.min(intent.response.length * 8, 1000);
+
+    setTimeout(function() {
+      removeTyping();
+
+      var wrap = document.createElement('div');
+      wrap.className = 'nxmsg bot';
+      var html = '<div class="nxmsg-bubble">' + formatMsg(intent.response) + '</div>';
+      html += '<div class="nxmsg-time">' + timeStr() + '</div>';
+      wrap.innerHTML = html;
+      msgs.appendChild(wrap);
+
+      if (intent.chips && intent.chips.length) {
+        var chipsEl = document.createElement('div');
+        chipsEl.className = 'nxchips';
+        intent.chips.forEach(function(chip) {
+          var c = document.createElement('button');
+          c.className = 'nxchip';
+          c.textContent = chip;
+          c.addEventListener('click', function() {
+            chipsEl.style.display = 'none';
+            handleUserInput(chip);
+          });
+          chipsEl.appendChild(c);
+        });
+        msgs.appendChild(chipsEl);
+      }
+
+      scrollToBottom();
+    }, delay);
+  }
+
+  /* ── Match input to intent ── */
+  function matchIntent(text) {
+    var lower = text.toLowerCase().trim();
+
+    /* check chip action map first */
+    if (chipActions[text]) return chipActions[text];
+
+    /* score each intent by pattern matches */
+    var best = null, bestScore = 0;
+    for (var i = 0; i < KB.length - 1; i++) { /* skip fallback */
+      var score = 0;
+      KB[i].patterns.forEach(function(p) {
+        if (lower.indexOf(p) !== -1) score += p.length;
+      });
+      if (score > bestScore) { bestScore = score; best = KB[i].id; }
+    }
+    return bestScore > 0 ? best : 'fallback';
+  }
+
+  /* ── Handle user input ── */
+  function handleUserInput(text) {
+    text = text.trim();
+    if (!text) return;
+    addUserMessage(text);
+    input.value = '';
+    sendBtn.disabled = true;
+    var intentId = matchIntent(text);
+    setTimeout(function() {
+      showBotMessage(intentId);
+      sendBtn.disabled = false;
+    }, 80);
+  }
+
+  /* ── Send button & enter key ── */
+  sendBtn.addEventListener('click', function() { handleUserInput(input.value); });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); handleUserInput(input.value); }
+  });
+  input.addEventListener('input', function() {
+    sendBtn.disabled = input.value.trim().length === 0;
+  });
+  sendBtn.disabled = true;
+
+  /* ── Helpers ── */
+  function scrollToBottom() {
+    requestAnimationFrame(function() { msgs.scrollTop = msgs.scrollHeight; });
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatMsg(text) {
+    return escHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+})();
 </script>
 </body>
 </html>
