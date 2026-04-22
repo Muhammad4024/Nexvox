@@ -7,13 +7,13 @@
 <meta name="description" content="Nexvox helps customer support teams manage WhatsApp conversations, run broadcast campaigns, and build chatbot automations at scale.">
 
 <!-- Favicon -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080808'/%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%2325D366'/%3E%3Cpath d='M16 6C10.477 6 6 10.477 6 16c0 1.79.484 3.465 1.328 4.898L6 26l5.25-1.299A9.953 9.953 0 0016 26c5.523 0 10-4.477 10-10S21.523 6 16 6z' fill='%23080808'/%3E%3Cpath d='M20.5 18.5c-.27-.135-1.598-.787-1.846-.876-.247-.09-.427-.135-.607.135-.18.27-.698.876-.855 1.057-.157.18-.315.202-.585.067-.27-.135-1.14-.42-2.172-1.34-.803-.716-1.345-1.6-1.503-1.87-.157-.27-.017-.416.118-.55.12-.12.27-.315.405-.473.135-.157.18-.27.27-.45.09-.18.045-.338-.023-.473-.067-.135-.607-1.462-.832-2.002-.225-.54-.45-.461-.607-.47l-.518-.01c-.18 0-.473.067-.72.338-.248.27-.945.923-.945 2.25 0 1.327.967 2.61 1.102 2.79.135.18 1.903 2.903 4.612 4.073.644.278 1.147.444 1.54.57.646.204 1.235.175 1.7.106.518-.076 1.598-.653 1.823-1.283.225-.63.225-1.17.157-1.283-.067-.113-.247-.18-.518-.315z' fill='%2325D366'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="Nexvox Icon - Black.svg">
 
 <!-- Open Graph / WhatsApp Preview -->
 <meta property="og:type"        content="website">
 <meta property="og:title"       content="Nexvox — WhatsApp Business Platform">
 <meta property="og:description" content="Manage every WhatsApp conversation at scale. One inbox, broadcast campaigns, chatbot automation — built for customer support teams.">
-<meta property="og:image"       content="https://nexvox.app/og-preview.png">
+<meta property="og:image"       content="og-preview.png">
 <meta property="og:image:width"  content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url"         content="https://nexvox.app">
@@ -21,7 +21,7 @@
 <meta name="twitter:card"       content="summary_large_image">
 <meta name="twitter:title"      content="Nexvox — WhatsApp Business Platform">
 <meta name="twitter:description" content="Manage every WhatsApp conversation at scale.">
-<meta name="twitter:image"      content="https://nexvox.app/og-preview.png">
+<meta name="twitter:image"      content="og-preview.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,15 +111,15 @@ nav.scrolled {
   box-shadow: 0 8px 40px rgba(0,0,0,0.5);
 }
 .nav-logo {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
   display: flex;
   align-items: center;
-  gap: 8px;
 }
-.nav-logo span { color: #25D366; }
+.nav-logo img {
+  height: 36px;
+  width: auto;
+  mix-blend-mode: screen;
+  display: block;
+}
 .nav-logo-icon {
   width: 28px; height: 28px;
   background: #25D366;
@@ -337,11 +337,11 @@ body.hero-ready .hero-headline .word {
 body.hero-ready .hero-sub {
   animation: heroFadeBlurIn 0.65s cubic-bezier(0.2, 0, 0.2, 1) forwards;
 }
-body.hero-ready .hero-ctas .btn-primary {
-  animation: heroBtnPrimaryIn 0.6s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+body.hero-ready .hero-ctas {
+  animation: heroFadeUpIn 0.6s cubic-bezier(0.2, 0, 0.2, 1) forwards;
 }
-body.hero-ready .hero-ctas .btn-secondary {
-  animation: heroBtnSecondaryIn 0.55s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+body.hero-ready .hero-ctas .btn-primary {
+  animation: navBtnPulse 2.5s ease-in-out 0.7s infinite;
 }
 body.hero-ready .hero-stats {
   animation: heroFadeUpIn 0.6s cubic-bezier(0.2, 0, 0.2, 1) forwards;
@@ -407,7 +407,10 @@ body.hero-ready .hero-mockup-wrap {
   align-items: center;
   gap: 8px;
 }
-.btn-primary:hover { box-shadow: 0 8px 40px rgba(37,211,102,0.4); }
+.btn-primary:hover {
+  box-shadow: 0 8px 40px rgba(37,211,102,0.5);
+  animation: none;
+}
 .btn-secondary {
   background: transparent;
   color: #F0F0F0;
@@ -1478,14 +1481,15 @@ footer {
   gap: 24px;
 }
 .footer-logo {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 1.1rem;
   display: flex;
   align-items: center;
-  gap: 8px;
 }
-.footer-logo span { color: #25D366; }
+.footer-logo img {
+  height: 28px;
+  width: auto;
+  mix-blend-mode: screen;
+  display: block;
+}
 .footer-nav { display: flex; gap: 24px; list-style: none; flex-wrap: wrap; }
 .footer-nav a { font-size: 0.82rem; color: #444; transition: color 0.2s; }
 .footer-nav a:hover { color: #888; }
@@ -1917,13 +1921,7 @@ footer {
 ============================================================ -->
 <nav id="navbar">
   <div class="nav-logo">
-    <div class="nav-logo-icon">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.06L2 22l5.11-1.34A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#080808"/>
-        <path d="M16.5 14.5c-.28-.14-1.65-.81-1.9-.9-.26-.1-.45-.14-.63.14-.19.28-.72.9-.88 1.09-.16.19-.32.21-.6.07-.28-.14-1.18-.44-2.24-1.39-.83-.74-1.39-1.66-1.55-1.94-.16-.28-.02-.43.12-.57.13-.13.28-.34.42-.51.14-.17.19-.29.28-.48.09-.19.05-.36-.02-.5-.07-.14-.63-1.52-.87-2.08-.23-.55-.46-.47-.63-.48l-.54-.01c-.19 0-.5.07-.76.36-.26.29-1 .98-1 2.39 0 1.41 1.02 2.77 1.17 2.96.14.19 2.01 3.07 4.87 4.31.68.29 1.21.47 1.62.6.68.22 1.3.19 1.79.12.55-.08 1.65-.67 1.89-1.32.23-.65.23-1.21.16-1.32-.07-.11-.26-.18-.54-.32z" fill="#080808"/>
-      </svg>
-    </div>
-    <span>Nex<span>vox</span></span>
+    <img src="Nexvox Logo - Black.svg" alt="Nexvox">
   </div>
   <ul class="nav-links" id="nav-links">
     <div class="nav-indicator" id="nav-indicator"></div>
@@ -1958,31 +1956,29 @@ footer {
   </p>
 
   <div class="hero-ctas">
-    <button class="btn-primary magnetic-btn" id="hero-primary-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.06L2 22l5.11-1.34A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
-      Start Free Trial
-    </button>
-    <button class="btn-secondary magnetic-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Watch Demo
-    </button>
+    <a href="#pricing" class="btn-primary magnetic-btn" id="hero-primary-btn">
+      Buy Now
+    </a>
+    <a href="#cta-banner" class="btn-secondary magnetic-btn">
+      Contact Us
+    </a>
   </div>
 
   <div class="hero-stats">
     <div class="stat-item">
-      <div class="stat-num"><span class="count-up" data-target="3" data-suffix="×">0</span><span class="unit">×</span></div>
+      <div class="stat-num"><span class="count-up hero-stat-num" data-target="3" data-suffix="×">0</span><span class="unit">×</span></div>
       <div class="stat-label">Faster response time</div>
     </div>
     <div class="stat-item">
-      <div class="stat-num"><span class="count-up" data-target="10" data-suffix="k+">0</span><span class="unit">k+</span></div>
+      <div class="stat-num"><span class="count-up hero-stat-num" data-target="10" data-suffix="k+">0</span><span class="unit">k+</span></div>
       <div class="stat-label">Conversations daily</div>
     </div>
     <div class="stat-item">
-      <div class="stat-num"><span class="count-up" data-target="98" data-suffix="%">0</span><span class="unit">%</span></div>
+      <div class="stat-num"><span class="count-up hero-stat-num" data-target="98" data-suffix="%">0</span><span class="unit">%</span></div>
       <div class="stat-label">Customer satisfaction</div>
     </div>
     <div class="stat-item">
-      <div class="stat-num"><span class="count-up" data-target="500" data-suffix="+">0</span><span class="unit">+</span></div>
+      <div class="stat-num"><span class="count-up hero-stat-num" data-target="500" data-suffix="+">0</span><span class="unit">+</span></div>
       <div class="stat-label">Businesses trust Nexvox</div>
     </div>
   </div>
@@ -2651,13 +2647,7 @@ footer {
 <footer>
   <div class="footer-inner">
     <div class="footer-logo">
-      <div class="nav-logo-icon" style="width:24px;height:24px;border-radius:6px">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.06L2 22l5.11-1.34A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#080808"/>
-          <path d="M16.5 14.5c-.28-.14-1.65-.81-1.9-.9-.26-.1-.45-.14-.63.14-.19.28-.72.9-.88 1.09-.16.19-.32.21-.6.07-.28-.14-1.18-.44-2.24-1.39-.83-.74-1.39-1.66-1.55-1.94-.16-.28-.02-.43.12-.57.13-.13.28-.34.42-.51.14-.17.19-.29.28-.48.09-.19.05-.36-.02-.5-.07-.14-.63-1.52-.87-2.08-.23-.55-.46-.47-.63-.48l-.54-.01c-.19 0-.5.07-.76.36-.26.29-1 .98-1 2.39 0 1.41 1.02 2.77 1.17 2.96.14.19 2.01 3.07 4.87 4.31.68.29 1.21.47 1.62.6.68.22 1.3.19 1.79.12.55-.08 1.65-.67 1.89-1.32.23-.65.23-1.21.16-1.32-.07-.11-.26-.18-.54-.32z" fill="#080808"/>
-        </svg>
-      </div>
-      <span>Nex<span>vox</span></span>
+      <img src="Nexvox Logo - Black.svg" alt="Nexvox">
     </div>
     <ul class="footer-nav">
       <li><a href="#features">Features</a></li>
@@ -2670,6 +2660,78 @@ footer {
     <p class="footer-copy">© 2026 Nexvox. All rights reserved.</p>
   </div>
 </footer>
+
+<!-- ============================================================
+     LOADER + COUNT-UP — isolated script so main-script errors cannot
+     prevent the overlay from ever dismissing
+============================================================ -->
+<script>
+function animateCount(el) {
+  var target = parseInt(el.dataset.target);
+  var isNoSuffix = el.hasAttribute('data-nosuffix');
+  var duration = 900;
+  var start = performance.now();
+  function update(now) {
+    var elapsed = now - start;
+    var progress = Math.min(elapsed / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+    var current = Math.floor(eased * target);
+    el.textContent = isNoSuffix ? current.toLocaleString() : current;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+(function() {
+  var overlay = document.getElementById('intro-overlay');
+  if (!overlay) return;
+
+  document.body.style.overflow = 'hidden';
+
+  var heroFired = false;
+
+  function dismiss() {
+    if (heroFired) return;
+    heroFired = true;
+    overlay.remove();
+    document.body.style.overflow = '';
+    triggerHero();
+  }
+
+  overlay.querySelectorAll('.intro-letter').forEach(function(l, i) {
+    setTimeout(function() { l.classList.add('play'); }, 380 + i * 70);
+  });
+
+  setTimeout(function() {
+    var wrap = overlay.querySelector('.intro-content-wrap');
+    if (wrap) wrap.classList.add('fade-out');
+  }, 1500);
+
+  setTimeout(function() {
+    overlay.classList.add('exit');
+    setTimeout(dismiss, 820);
+  }, 1820);
+
+  /* Hard failsafe — mobile / slow device */
+  setTimeout(dismiss, 3500);
+
+  function triggerHero() {
+    document.querySelectorAll('.hero-headline .word').forEach(function(w, i) {
+      w.style.animationDelay = (0.02 + i * 0.055) + 's';
+    });
+    var heroSub = document.querySelector('.hero-sub');
+    if (heroSub) heroSub.style.animationDelay = '0.38s';
+    var heroStats = document.querySelector('.hero-stats');
+    if (heroStats) heroStats.style.animationDelay = '0.68s';
+    var mockup = document.querySelector('.hero-mockup-wrap');
+    if (mockup) mockup.style.animationDelay = '0.82s';
+    document.body.classList.add('hero-ready');
+    setTimeout(function() {
+      document.querySelectorAll('.hero-stat-num').forEach(function(el) { animateCount(el); });
+    }, 900);
+  }
+})();
+</script>
 
 <!-- ============================================================
      JAVASCRIPT
@@ -2824,6 +2886,50 @@ footer {
     btn.addEventListener('mouseleave', () => {
       btn.style.transform = '';
     });
+  });
+})();
+
+/* -------------------------------------------------------
+   BUY NOW — strong magnetic follow
+------------------------------------------------------- */
+(function() {
+  const btn = document.getElementById('hero-primary-btn');
+  if (!btn) return;
+
+  let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  let rafId = null;
+  let isHovered = false;
+
+  btn.style.transition = 'transform 0.1s ease, box-shadow 0.2s';
+
+  btn.addEventListener('mouseenter', () => {
+    isHovered = true;
+    btn.style.transition = 'box-shadow 0.2s';
+
+    function spring() {
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
+      btn.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.06)`;
+      if (isHovered || Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
+        rafId = requestAnimationFrame(spring);
+      }
+    }
+    rafId = requestAnimationFrame(spring);
+  });
+
+  btn.addEventListener('mousemove', e => {
+    const rect = btn.getBoundingClientRect();
+    targetX = (e.clientX - rect.left - rect.width / 2) * 0.55;
+    targetY = (e.clientY - rect.top - rect.height / 2) * 0.55;
+  });
+
+  btn.addEventListener('mouseleave', () => {
+    isHovered = false;
+    targetX = 0;
+    targetY = 0;
+    btn.style.transition = 'transform 0.5s cubic-bezier(0.2,0,0.2,1), box-shadow 0.2s';
+    btn.style.transform = 'translate(0px, 0px) scale(1)';
+    cancelAnimationFrame(rafId);
   });
 })();
 
@@ -3038,36 +3144,20 @@ footer {
 })();
 
 /* -------------------------------------------------------
-   COUNT-UP ANIMATION
+   COUNT-UP ANIMATION (scroll-triggered, non-hero elements)
 ------------------------------------------------------- */
 (function() {
-  function animateCount(el) {
-    const target = parseInt(el.dataset.target);
-    const isNoSuffix = el.hasAttribute('data-nosuffix');
-    const duration = 1500;
-    const start = performance.now();
-
-    function update(now) {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = Math.floor(eased * target);
-      el.textContent = isNoSuffix ? current.toLocaleString() : current;
-      if (progress < 1) requestAnimationFrame(update);
-    }
-    requestAnimationFrame(update);
-  }
-
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        animateCount(entry.target);
-        observer.unobserve(entry.target);
+        const el = entry.target;
+        observer.unobserve(el);
+        animateCount(el);
       }
     });
-  }, { threshold: 0.5 });
+  }, { threshold: 0.2, rootMargin: '0px 0px -50px 0px' });
 
-  document.querySelectorAll('.count-up').forEach(el => observer.observe(el));
+  document.querySelectorAll('.count-up:not(.hero-stat-num)').forEach(el => observer.observe(el));
 })();
 
 /* -------------------------------------------------------
@@ -3080,49 +3170,6 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 });
-
-/* -------------------------------------------------------
-   INTRO LOADER SEQUENCE
-------------------------------------------------------- */
-(function() {
-  const overlay = document.getElementById('intro-overlay');
-  if (!overlay) return;
-
-  document.body.style.overflow = 'hidden';
-
-  /* Stagger loader letters — faster */
-  overlay.querySelectorAll('.intro-letter').forEach((l, i) => {
-    setTimeout(() => l.classList.add('play'), 380 + i * 70);
-  });
-
-  /* Fade out loader content sooner */
-  setTimeout(() => {
-    overlay.querySelector('.intro-content-wrap').classList.add('fade-out');
-  }, 1500);
-
-  /* Green scan-line exit */
-  setTimeout(() => {
-    overlay.classList.add('exit');
-    /* listen on the scan-line pseudo animation via a one-shot timeout */
-    setTimeout(() => {
-      overlay.remove();
-      document.body.style.overflow = '';
-      triggerHero();
-    }, 820);
-  }, 1820);
-
-  function triggerHero() {
-    document.querySelectorAll('.hero-headline .word').forEach((w, i) => {
-      w.style.animationDelay = (0.02 + i * 0.055) + 's';
-    });
-    document.querySelector('.hero-sub')?.style.setProperty('animation-delay','0.38s');
-    document.querySelector('.hero-ctas .btn-primary')?.style.setProperty('animation-delay','0.5s');
-    document.querySelector('.hero-ctas .btn-secondary')?.style.setProperty('animation-delay','0.6s');
-    document.querySelector('.hero-stats')?.style.setProperty('animation-delay','0.68s');
-    document.querySelector('.hero-mockup-wrap')?.style.setProperty('animation-delay','0.82s');
-    document.body.classList.add('hero-ready');
-  }
-})();
 
 /* -------------------------------------------------------
    BOOK DEMO BUTTON
