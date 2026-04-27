@@ -1,16 +1,18 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Cursor from '../components/Cursor';
 
 const isDesktop = window.innerWidth > 768 && !('ontouchstart' in window);
 
 export default function FeatureLayout({ children }) {
-  useEffect(() => {
-    // Reset overflow if Loader left it hidden during client-side navigation
+  useLayoutEffect(() => {
+    // Runs synchronously before browser paint — ensures scroll and overflow
+    // are correct before the user ever sees the page.
     document.body.style.overflow = '';
-    // Ensure hero-ready class is present — some CSS rules depend on it
     document.body.classList.add('hero-ready');
-    window.scrollTo(0, 0);
+    // 'instant' bypasses html { scroll-behavior: smooth } — otherwise the
+    // browser animates from the home page scroll position and user sees black.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   return (
