@@ -102,7 +102,7 @@ export default function Navbar() {
           <li><a href="#pricing" data-section="pricing">Pricing</a></li>
         </ul>
         <div className="nav-actions">
-          <a href="#" className="nav-login">Login</a>
+          <a href="https://app.nexvox.co/" target="_blank" rel="noopener noreferrer" className="nav-login">Login</a>
           <button className="nav-cta" id="nav-cta">Buy Now</button>
         </div>
         <button className="nav-burger" id="nav-burger" aria-label="Open menu">
@@ -121,7 +121,7 @@ export default function Navbar() {
         <a href="#how-it-works">How It Works</a>
         <a href="#pricing">Pricing</a>
         <div className="nav-mobile-actions">
-          <a href="#" className="nav-mobile-login">Login</a>
+          <a href="https://app.nexvox.co/" target="_blank" rel="noopener noreferrer" className="nav-mobile-login">Login</a>
           <a href="#pricing" className="nav-mobile-cta">Buy Now</a>
         </div>
       </div>

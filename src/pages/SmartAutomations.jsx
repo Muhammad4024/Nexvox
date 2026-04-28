@@ -88,7 +88,7 @@ export default function SmartAutomations() {
   return (
     <FeatureLayout>
       <section style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '130px 24px 80px', textAlign: 'center' }}>
-        <div style={{ maxWidth: '720px', width: '100%' }}>
+        <div className="feat-content-wrap" style={{ maxWidth: '720px', width: '100%' }}>
           <p style={{ fontSize: '0.75rem', color: '#444', marginBottom: '24px', fontFamily: "'DM Sans', sans-serif" }}>
             <Link to="/" style={{ color: '#444' }}>Home</Link> / <Link to="/#features" style={{ color: '#444' }}>Features</Link> / <span style={{ color: '#25D366' }}>Smart Automations</span>
           </p>
@@ -113,12 +113,12 @@ export default function SmartAutomations() {
         </div>
 
         {/* Illustration */}
-        <div style={{ width: '100%', maxWidth: '520px', margin: '0 auto 60px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '20px', padding: '32px 28px' }}>
+        <div className="feat-card-anim" style={{ width: '100%', maxWidth: '520px', margin: '0 auto 60px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '20px', padding: '32px 28px' }}>
           <AutomationIllustration />
         </div>
 
         {/* Quick bullets */}
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className="feat-bullets-anim" style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
           {[
             { icon: '✦', text: 'Keyword triggers' },
             { icon: '✦', text: 'Time-based rules' },
