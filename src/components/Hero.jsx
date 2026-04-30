@@ -31,18 +31,17 @@ export default function Hero() {
     // Floating particles
     const container = document.getElementById('hero-particles');
     if (container) {
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 8; i++) {
         const p = document.createElement('div');
         p.className = 'hero-particle';
-        const size = Math.random() < 0.25 ? 4 : Math.random() < 0.5 ? 3 : 2;
+        const size = Math.random() < 0.4 ? 3 : 2;
         p.style.width = size + 'px';
         p.style.height = size + 'px';
-        if (size >= 3) p.style.boxShadow = `0 0 ${size * 3}px rgba(37,211,102,0.8)`;
         p.style.left = (Math.random() * 96 + 2) + '%';
         p.style.top  = (Math.random() * 90 + 5) + '%';
-        p.style.setProperty('--dur', (8 + Math.random() * 14).toFixed(1) + 's');
-        p.style.setProperty('--vx', ((Math.random() - 0.5) * 80).toFixed(0) + 'px');
-        p.style.setProperty('--vy', (-(30 + Math.random() * 80)).toFixed(0) + 'px');
+        p.style.setProperty('--dur', (12 + Math.random() * 16).toFixed(1) + 's');
+        p.style.setProperty('--vx', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
+        p.style.setProperty('--vy', (-(20 + Math.random() * 60)).toFixed(0) + 'px');
         p.style.animationDelay = (Math.random() * -20).toFixed(1) + 's';
         container.appendChild(p);
       }
@@ -84,7 +83,84 @@ export default function Hero() {
       btn.addEventListener('mouseleave', onLeave);
     }
 
-    return () => document.removeEventListener('mousemove', onOrbMove);
+    // Prevent hash from being appended to URL for hero anchor buttons
+    document.querySelectorAll('#hero a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const el = document.getElementById(a.getAttribute('href').slice(1));
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    /* ── Mockup futuristic entry sequence ── */
+    const mockupWrap = document.getElementById('hero-mockup');
+    let mockSeqDone = false;
+    let bodyClassObs = null;
+
+    function startMockupSequence() {
+      if (mockSeqDone || !mockupWrap) return;
+      mockSeqDone = true;
+      const innerMockup = mockupWrap.querySelector('.hero-mockup');
+      if (!innerMockup) return;
+
+      // 1. Scan line sweeps through the window
+      const scan = document.createElement('div');
+      scan.className = 'mock-scan-line';
+      innerMockup.appendChild(scan);
+      setTimeout(() => scan.parentNode && scan.remove(), 1600);
+
+      // 2. Columns + messages reveal via CSS (triggered by class)
+      mockupWrap.classList.add('mock-revealed');
+
+      // 4. Typing indicator appears then disappears (live-feel)
+      setTimeout(() => {
+        const msgs = innerMockup.querySelector('.chat-messages');
+        if (!msgs) return;
+        const typing = document.createElement('div');
+        typing.className = 'mock-typing-indicator';
+        typing.innerHTML = '<div class="mock-typing-dot"></div><div class="mock-typing-dot"></div><div class="mock-typing-dot"></div>';
+        msgs.appendChild(typing);
+        setTimeout(() => typing.parentNode && typing.remove(), 1400);
+      }, 2000);
+    }
+
+    if (document.body.classList.contains('hero-ready')) {
+      setTimeout(startMockupSequence, 250);
+    } else {
+      bodyClassObs = new MutationObserver(() => {
+        if (document.body.classList.contains('hero-ready')) {
+          bodyClassObs.disconnect();
+          bodyClassObs = null;
+          setTimeout(startMockupSequence, 1750);
+        }
+      });
+      bodyClassObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    /* ── Scroll exit: blur-fade mockup as it leaves upward ── */
+    const onHeroScroll = () => {
+      if (!mockupWrap) return;
+      const rect = mockupWrap.getBoundingClientRect();
+      const trigger = window.innerHeight * 0.42;
+      if (rect.bottom > trigger) {
+        mockupWrap.style.opacity = '';
+        mockupWrap.style.filter = '';
+      } else if (rect.bottom <= 0) {
+        mockupWrap.style.opacity = '0';
+        mockupWrap.style.filter = 'blur(6px)';
+      } else {
+        const prog = 1 - rect.bottom / trigger;
+        mockupWrap.style.opacity = Math.max(0.2, 1 - prog * 0.8) + '';
+        mockupWrap.style.filter = `blur(${(prog * 6).toFixed(1)}px)`;
+      }
+    };
+    window.addEventListener('scroll', onHeroScroll, { passive: true });
+
+    return () => {
+      document.removeEventListener('mousemove', onOrbMove);
+      window.removeEventListener('scroll', onHeroScroll);
+      if (bodyClassObs) bodyClassObs.disconnect();
+    };
   }, []);
 
   return (

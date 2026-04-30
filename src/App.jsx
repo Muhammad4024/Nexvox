@@ -12,6 +12,7 @@ import Showcase from './components/Showcase';
 import HowItWorks from './components/HowItWorks';
 import Testimonials from './components/Testimonials';
 import Pricing from './components/Pricing';
+import FAQ from './components/FAQ';
 import CtaBanner from './components/CtaBanner';
 import Footer from './components/Footer';
 import Chatbot from './components/Chatbot';
@@ -37,6 +38,7 @@ export default function App() {
         <HowItWorks />
         <Testimonials />
         <Pricing />
+        <FAQ />
         <CtaBanner />
       </main>
       <Footer />

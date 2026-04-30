@@ -50,12 +50,19 @@ const SOCIALS = [
 ];
 
 const COMPARE = [
-  'Nexvox vs Wati',
-  'Nexvox vs Respond.io',
-  'Nexvox vs AiSensy',
-  'Nexvox vs Interakt',
-  'Nexvox vs Twilio',
+  { label: 'Nexvox vs Wati',       to: '/compare/nexvox-vs-wati' },
+  { label: 'Nexvox vs Respond.io', to: '/compare/nexvox-vs-respond-io' },
+  { label: 'Nexvox vs AiSensy',    to: '/compare/nexvox-vs-aisensy' },
+  { label: 'Nexvox vs Interakt',   to: '/compare/nexvox-vs-interakt' },
+  { label: 'Nexvox vs Twilio',     to: '/compare/nexvox-vs-twilio' },
 ];
+
+import { Link } from 'react-router-dom';
+
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
 
 export default function Footer() {
   return (
@@ -70,10 +77,10 @@ export default function Footer() {
               <img src="/nexvox-logo.svg" alt="Nexvox" />
             </div>
             <ul className="footer-nav">
-              <li><a href="#features">Features</a></li>
-              <li><a href="#showcase">Product</a></li>
-              <li><a href="#pricing">Pricing</a></li>
-              <li><a href="#how-it-works">How It Works</a></li>
+              <li><a href="#features" onClick={e => { e.preventDefault(); scrollTo('features'); }}>Features</a></li>
+              <li><a href="#showcase" onClick={e => { e.preventDefault(); scrollTo('showcase'); }}>Product</a></li>
+              <li><a href="#pricing" onClick={e => { e.preventDefault(); scrollTo('pricing'); }}>Pricing</a></li>
+              <li><a href="#how-it-works" onClick={e => { e.preventDefault(); scrollTo('how-it-works'); }}>How It Works</a></li>
               <li><a href="#">Privacy Policy</a></li>
               <li><a href="#">Terms of Service</a></li>
             </ul>
@@ -84,7 +91,7 @@ export default function Footer() {
             <p className="footer-compare-heading">Compare</p>
             <ul className="footer-compare-list">
               {COMPARE.map(item => (
-                <li key={item}><a href="#">{item}</a></li>
+                <li key={item.label}><Link to={item.to}>{item.label}</Link></li>
               ))}
             </ul>
           </div>
